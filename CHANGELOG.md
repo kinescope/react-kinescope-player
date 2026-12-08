@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/kinescope/react-kinescope-player/compare/v0.6.0...v0.7.0) (2026-12-08)
+
+
+### Features
+
+* props, events and methods of player-iframe-api-loader 0.11 ([29fd5f8](https://github.com/kinescope/react-kinescope-player/commit/29fd5f8608bcad078460cce3bc503178b0b932bf))
+* props, events and methods of player-iframe-api-loader 0.11 ([703616b](https://github.com/kinescope/react-kinescope-player/commit/703616b495157e8944b7aea87dfe2f22bcf66cbc))
+
+
+### Miscellaneous Chores
+
+* add release-please ([20f5503](https://github.com/kinescope/react-kinescope-player/commit/20f5503d9d5ee0742c57c03ba074829465e925c3))
+* add release-please ([1408ac7](https://github.com/kinescope/react-kinescope-player/commit/1408ac752e78d1f9b12fd28842cbc43f72011673))
+
 ## [0.6.0](https://github.com/kinescope/react-kinescope-player/compare/v0.5.4...v0.6.0) (2026-11-20)
 
 ### Features
