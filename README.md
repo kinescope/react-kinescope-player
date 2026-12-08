@@ -120,10 +120,58 @@ export default Player;
   </tr> 
   <tr>
       <td>poster</td>
-      <td>string</td>
+      <td>string | <a href="#poster">Poster</a></td>
       <td>No</td>
       <td>No</td>
   </tr> 
+  <tr>
+      <td>startTime</td>
+      <td>number — start time, s</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>quality</td>
+      <td>number | 'auto' — initial quality</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>qualityLabels</td>
+      <td>Record&lt;number, string | {label: string; q?: number}&gt; — quality names in the menu</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>audioTrack</td>
+      <td>string — initial audio track</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>audioTrackLabels</td>
+      <td>Record&lt;string, string&gt; — audio track names in the menu</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>files</td>
+      <td><a href="#files">Files</a> — additional materials for download</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>ad</td>
+      <td><a href="#ad">Ad</a></td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>intro</td>
+      <td>{adTag: string; buttonText?: string; buttonUrl?: string} — experimental, intro video before the content</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
   <tr>
       <td>chapters</td>
       <td><a href="#chapter">Chapter</a>[]</td>
@@ -150,7 +198,7 @@ export default Player;
   </tr>
   <tr>
       <td>autoPlay</td>
-      <td>boolean | 'viewable'</td>
+      <td>boolean | 'viewable' | 'hover' (experimental)</td>
       <td>false</td>
       <td>No</td>
   </tr>
@@ -179,8 +227,50 @@ export default Player;
       <td>No</td>
   </tr>
   <tr>
+      <td>volume</td>
+      <td>number — from 0 to 1</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>playbackRate</td>
+      <td>number — 1 is the normal speed</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>keyboard</td>
+      <td>boolean | {seek?: boolean} — keyboard control</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>fullscreenFallback</td>
+      <td>'video' | 'pseudo' — fullscreen mode if the browser does not support fullscreen for elements</td>
+      <td>'video'</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>playback</td>
+      <td>'normal' | 'visible' — experimental, 'visible' pauses the playback while the player is out of the viewport</td>
+      <td>'normal'</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>maxAbrQuality</td>
+      <td>number — experimental, max quality of the automatic selection</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>screenWakeLock</td>
+      <td>boolean — experimental, keep the screen on during the playback</td>
+      <td>true in the mobile mode</td>
+      <td>No</td>
+  </tr>
+  <tr>
       <td>language</td>
-      <td>'en' | 'ru'</td>
+      <td>'ru' | 'en' | 'es' | 'pt' | 'pt-BR' | 'ar' | 'de' | 'fr' | 'it' | 'ja' | 'ko' | 'zh' | 'zh-TW'</td>
       <td>auto</td>
       <td>No</td>
   </tr>  
@@ -203,14 +293,92 @@ export default Player;
       <td>No</td>
   </tr> 
   <tr>
+      <td>transparent</td>
+      <td>boolean — transparent player background, <code>false</code> makes it black</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>showTitle</td>
+      <td>boolean — show the title and the subtitle (<code>ui.title</code>)</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>showTime</td>
+      <td>boolean — show the current time and the duration (<code>ui.time</code>)</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>branding</td>
+      <td>{imageUrl: string; title?: string; url?: string} — logo</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>playbackRates</td>
+      <td>number[] | boolean — playback rates in the settings menu, <code>false</code> or <code>[]</code> hides the selection</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>buttonsBar, progressBar, chapterTitle, playButton, volumeButton, settingsButton, subtitlesButton, audioTracksButton, chaptersButton, attachmentsButton, playlistButton, autoSwitchButton, liveButton, pipButton, airplayButton, chromecastButton</td>
+      <td>boolean — show the control</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>previousButton, nextButton, fullscreenButton</td>
+      <td>boolean | 'force'</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>chatButton</td>
+      <td>boolean | 'fullscreen'</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>playSoundButton</td>
+      <td>boolean — experimental, muted autoplay indicator button</td>
+      <td>true</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>screenshotButton, transcriptionButton</td>
+      <td>boolean — experimental</td>
+      <td>false</td>
+      <td>No</td>
+  </tr>
+  <tr>
       <td>textTrack</td>
-      <td>boolean | string</td>
+      <td>boolean | string | {variant?: 'classic' | 'rollup'}</td>
       <td>true</td>
       <td>No</td>
   </tr> 
   <tr>
       <td>externalId</td>
       <td>string</td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>googleAnalytics</td>
+      <td>boolean | string | <a href="#googleAnalytics">GoogleAnalytics</a> — experimental, send player events to Google Analytics 4; a string is <code>measurementId</code></td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>yandexMetrics</td>
+      <td>string | number | <a href="#yandexMetrics">YandexMetrics</a> — experimental, send player events to Yandex Metrica; a string or a number is <code>counterId</code></td>
+      <td>No</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>actionOverrides</td>
+      <td>{fullscreen?, screenshot?, transcription?, previous?, next?, chapterTitle?: 'default' | 'event'} — experimental, emit an event (<code>onFullscreenActionPerformed</code>, …) instead of the button's action</td>
       <td>No</td>
       <td>No</td>
   </tr>
@@ -282,6 +450,8 @@ export default Player;
   </tr>
 </table>
 
+`CSSProperties` below is a React-style style object: `{backgroundColor: '#000', fontSize: 14}`.
+
 ##### Chapter
 ```ts
 type Chapter = {
@@ -301,10 +471,70 @@ type QueryTypes = {
 
 ##### LocalStorage
 ```ts
+type LocalStorageScope = 'item' | 'global' | boolean;
+
 type LocalStorage = boolean | {
-	quality?: 'item' | 'global' | boolean;
-	time?: boolean;
-	textTrack?: 'item' | 'global' | boolean;
+	quality?: LocalStorageScope;
+	textTrack?: LocalStorageScope;
+	audioTrack?: LocalStorageScope;
+	time?: boolean | 'item' | 'playlist' | {min: number; scope: 'item' | 'playlist'};
+	playbackRate?: boolean;
+	volume?: boolean;
+	playlist?: boolean | {autoSwitch: boolean; initialItem: boolean};
+	storage?: 'local' | 'session';
+};
+```
+
+##### Poster
+```ts
+type Poster = string | {
+	src: string;
+	/** Low quality image shown while the main one is loading. */
+	src0?: string;
+	crossOrigin?: 'anonymous' | 'use-credentials';
+};
+```
+
+##### Files
+```ts
+type FileItem = {name: string; url: string; size?: number};
+
+type Files = {
+	list: (FileItem | {name: string; items: FileItem[]})[];
+	archiveUrl?: string;
+};
+```
+
+##### Ad
+```ts
+type AdItem = ({adTagUrl: string | string[]} | {adTag: string | string[]} | {yaOptions: object}) & {
+	id?: string;
+};
+
+type Ad =
+	| AdItem
+	| (AdItem & {
+			trigger?: {percentages?: number[]; timePoints?: number[]; interval?: number};
+	  })[];
+```
+
+##### GoogleAnalytics
+```ts
+type GoogleAnalytics = {
+	measurementId?: string;
+	/** Defaults to all: ['play', 'ended']. */
+	events?: ('play' | 'ended')[];
+	trigger?: {percentages?: number[]; timePoints?: number[]};
+};
+```
+
+##### YandexMetrics
+```ts
+type YandexMetrics = {
+	counterId: string | number;
+	/** Defaults to all: ['play', 'ended']. */
+	events?: ('play' | 'ended')[];
+	trigger?: {percentages?: number[]; timePoints?: number[]};
 };
 ```
 
@@ -320,15 +550,19 @@ type Vtt = {
 ##### CallToAction
 ```ts
 type CallToAction = {
-	id: string;
-	title: string;
+	id?: string;
+	title?: string;
 	description?: string;
-	skipable?: boolean;
-	buttonStyle?: object;
+	skippable?: boolean;
+	button: {
+		text: string;
+		url?: string;
+		style?: CSSProperties;
+	};
 	trigger: {
-		percentages: number[];
-		timePoints: number[];
-		pause: boolean;
+		percentages?: number[];
+		timePoints?: number[];
+		pause?: boolean;
 	};
 };
 ```
@@ -339,6 +573,7 @@ type Bookmark = {
 	id: string;
 	time: number;
 	title?: string;
+	style?: CSSProperties;
 };
 ```
 
@@ -358,7 +593,8 @@ type Watermark =
 ```ts
 type PlaylistOptions = {
 	autoSwitch?: boolean;
-	initialItem?: string;
+	/** Playlist item ID or path (indices). */
+	initialItem?: string | number[];
 	loop?: boolean;
 };
 ```
@@ -368,12 +604,29 @@ type PlaylistOptions = {
 type Theme = {
 	subtitles?: {
 		/** Base font size in em. */
-		textSсale: number;
-		textAlign: 'left' | 'center';
-		textLength: 'auto' | number;
+		textScale?: number;
+		textAlign?: 'left' | 'center' | 'auto';
+		textLength?: 'auto' | number;
+		textColor?: string;
+		backgroundColor?: string;
+		backgroundOpacity?: number;
+		rollup?: {rows?: number; transitionDuration?: number};
+	};
+	watermark?: {default?: CSSProperties; random?: CSSProperties; stripes?: CSSProperties};
+	colors?: {
+		/** Player color, e.g. #4caf50. */
+		primary?: string;
+		primaryDark?: string;
+		primaryLight?: string;
+		accent?: string;
+		spinner?: string;
+		hidden?: string;
+		overlay?: string;
 	};
 };
 ```
+
+Full type definitions: [`@kinescope/player-iframe-api-loader`](https://github.com/kinescope/player-iframe-api-loader) (`types/global.d.ts`), exported from this package as `PosterTypes`, `FilesTypes`, `AdTypes`, `ThemeTypes`, … .
 
 ## Events
 <table>
@@ -400,17 +653,27 @@ type Theme = {
       <td>Error — player creation failed. Not called for a creation superseded by a newer one (props change) or after unmount</td>
   </tr>
   <tr>
-      <td>onReady</td>
+      <td>onLoadStart</td>
+      <td>No</td>
+  </tr>
+  <tr>
+      <td>onLoaded</td>
       <td>
         currentTime: number;<br/>
         duration: number;<br/>
-        quality: VideoQuality;
+        quality: VideoQuality;<br/>
+        audioTrack: string | undefined;
       </td>
+  </tr>
+  <tr>
+      <td>onReady</td>
+      <td>Deprecated, use <code>onLoaded</code>. Same data</td>
   </tr>
   <tr>
       <td>onQualityChanged</td>
       <td>
-        	quality: VideoQuality;
+        	quality: VideoQuality;<br/>
+        	auto: boolean;
       </td>
   </tr>
   <tr>
@@ -434,8 +697,9 @@ type Theme = {
   </tr>
   <tr>
       <td>onPlay</td>
-      <td>No</td>
+      <td>suspended: boolean;<br/>replay: boolean;</td>
   </tr>
+
   <tr>
       <td>onPlaying</td>
       <td>No</td>
@@ -446,19 +710,20 @@ type Theme = {
   </tr>
   <tr>
       <td>onPause</td>
-      <td>No</td>
+      <td>ended: boolean;<br/>suspended: boolean;</td>
   </tr>
+
   <tr>
       <td>onEnded</td>
       <td>No</td>
   </tr>
   <tr>
       <td>onTimeUpdate</td>
-      <td>currentTime: number;</td>
+      <td>currentTime: number;<br/>duration: number;<br/>percent: number;<br/>ended: boolean;</td>
   </tr>
   <tr>
       <td>onProgress</td>
-      <td>bufferedTime: number;</td>
+      <td>bufferedTime: number;<br/>duration: number;</td>
   </tr>
   <tr>
       <td>onDurationChange</td>
@@ -476,14 +741,19 @@ type Theme = {
       <td>playbackRate: number;</td>
   </tr>
   <tr>
-      <td>onSeeked</td>
-      <td>No</td>
+      <td>onSeeking</td>
+      <td>currentTime: number;</td>
   </tr>
+  <tr>
+      <td>onSeeked</td>
+      <td>currentTime: number;</td>
+  </tr>
+
   <tr>
       <td>onFullscreenChange</td>
       <td>
         isFullscreen: boolean;<br/>
-        video: boolean;
+        type: 'video' | 'pseudo' | 'native';
       </td>
   </tr>  
   <tr>
@@ -496,21 +766,40 @@ type Theme = {
       <td>onCallAction</td>
       <td>
         id: string;
-        title?: string;
-        type: string;
       </td>
   </tr>
   <tr>
       <td>onCallBookmark</td>
       <td>
         id: string;<br/>
-        time: number;<br/>
-        title?: string;
+        time: number;
       </td>
   </tr>
   <tr>
+      <td>onAdBreakStateChanged</td>
+      <td>active: boolean; — experimental</td>
+  </tr>
+  <tr>
+      <td>onControlBarVisibilityChanged</td>
+      <td>visible: boolean; — experimental</td>
+  </tr>
+  <tr>
+      <td>onFullscreenActionPerformed, onScreenshotActionPerformed, onTranscriptionActionPerformed, onNextActionPerformed, onPreviousActionPerformed, onChapterTitleActionPerformed</td>
+      <td>No — experimental, with the matching <code>actionOverrides</code> set to <code>'event'</code></td>
+  </tr>
+  <tr>
       <td>onError</td>
-      <td>error: unknown;</td>
+      <td>
+        error: unknown;<br/>
+        type?: string;<br/>
+        code?: string;<br/>
+        severity?: 'fatal' | 'warning' | 'info';<br/>
+        …
+      </td>
+  </tr>
+  <tr>
+      <td>onUnsupported</td>
+      <td>Same as <code>onError</code>. Playback is impossible in this environment (no codec, CDM, …); <code>onError</code> is not called then</td>
   </tr>
   <tr>
       <td>onDestroy</td>
@@ -537,7 +826,7 @@ type Theme = {
   </tr>
   <tr>
       <td>play</td>
-      <td>No</td>
+      <td>(options?: {allowMuted?: boolean})</td>
       <td>Promise&lt;void&gt;</td>
   </tr>
   <tr>
@@ -617,7 +906,7 @@ type Theme = {
   </tr>
   <tr>
       <td>enableTextTrack</td>
-      <td>(lang: string)</td>
+      <td>(lang?: string)</td>
       <td>Promise&lt;void&gt;</td>
   </tr>
   <tr>
@@ -652,12 +941,22 @@ type Theme = {
   </tr>
   <tr>
       <td>getPlaylistItem</td>
+      <td>(pathOrId?: number[] | string)</td>
+      <td>Promise&lt;{id: string | undefined} | undefined&gt;</td>
+  </tr>
+  <tr>
+      <td>getPlaylistSnapshot</td>
       <td>No</td>
-      <td>Promise<{id: string | undefined} | undefined></td>
+      <td>Promise&lt;PlaylistItemOptions[]&gt;</td>
+  </tr>
+  <tr>
+      <td>getChapters</td>
+      <td>(pathOrId?: number[] | string)</td>
+      <td>Promise&lt;<a href="#chapter">Chapter</a>[]&gt;</td>
   </tr>
   <tr>
       <td>switchTo</td>
-      <td>(id: string)</td>
+      <td>(pathOrId: number[] | string, options?: {autoPlay?: boolean; time?: number})</td>
        <td>Promise&lt;void&gt;</td>
   </tr>
   <tr>
@@ -668,6 +967,16 @@ type Theme = {
   <tr>
       <td>previous</td>
       <td>No</td>
+      <td>Promise&lt;void&gt;</td>
+  </tr>
+  <tr>
+      <td>airPlayPrompt</td>
+      <td>No — experimental</td>
+      <td>Promise&lt;void&gt;</td>
+  </tr>
+  <tr>
+      <td>castPrompt</td>
+      <td>No — experimental</td>
       <td>Promise&lt;void&gt;</td>
   </tr>
 </table>

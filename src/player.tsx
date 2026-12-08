@@ -11,14 +11,16 @@ import {VIDEO_HOST, VIDEO_PLAYLIST_HOST} from './constant';
 
 import Api = Kinescope.IframePlayer;
 
-type CallbackTypes = (event: any) => void;
-type EventListTypes = [Api.Player.EventType, CallbackTypes][];
+type BehaviorTypes = NonNullable<Api.CreateOptions['behavior']>;
+type UITypes = NonNullable<Api.CreateOptions['ui']>;
+type SettingsTypes = NonNullable<Api.CreateOptions['settings']>;
+type EventData<K extends keyof Api.Player.Events> = Api.Player.EventMap[Api.Player.Events[K]];
 
-type PreloadTypes = NonNullable<Api.CreateOptions['behavior']>['preload'];
+type PreloadTypes = BehaviorTypes['preload'];
 
 export type VttTypes = NonNullable<Api.PlaylistItemOptions['vtt']>[number];
 
-export type WatermarkTypes = NonNullable<NonNullable<Api.CreateOptions['ui']>['watermark']>;
+export type WatermarkTypes = NonNullable<UITypes['watermark']>;
 
 export type ThemeTypes = NonNullable<Api.CreateOptions['theme']>;
 
@@ -30,51 +32,89 @@ export type BookmarkTypes = NonNullable<Api.PlaylistItemOptions['bookmarks']>[nu
 
 export type PlaylistOptionsTypes = NonNullable<Api.PlaylistOptions>;
 
-export type LocalStorageTypes = NonNullable<Api.CreateOptions['behavior']>['localStorage'];
+export type LocalStorageTypes = BehaviorTypes['localStorage'];
+
+export type PosterTypes = NonNullable<Api.PlaylistItemOptions['poster']>;
+
+export type QualityLabelsTypes = NonNullable<Api.PlaylistItemOptions['qualityLabels']>;
+
+export type FilesTypes = NonNullable<Api.PlaylistItemOptions['files']>;
+
+export type AdTypes = NonNullable<Api.PlaylistItemOptions['ad']>;
+
+export type IntroTypes = NonNullable<Api.PlaylistItemOptions['intro']>;
+
+export type TextTrackTypes = NonNullable<BehaviorTypes['textTrack']>;
+
+export type KeyboardTypes = NonNullable<BehaviorTypes['keyboard']>;
+
+export type LanguageTypes = NonNullable<UITypes['language']>;
+
+export type BrandingTypes = NonNullable<UITypes['branding']>;
+
+export type GoogleAnalyticsTypes = NonNullable<SettingsTypes['googleAnalytics']>;
+
+export type YandexMetricsTypes = NonNullable<SettingsTypes['yandexMetrics']>;
+
+export type ActionOverridesTypes = NonNullable<SettingsTypes['actionOverrides']>;
+
+export type VideoQualityTypes = Api.VideoQuality;
+
+export type PlaylistPathTypes = Api.PlaylistPath;
+
+export type PlayOptionsTypes = Api.PlayOptions;
+
+export type SwitchToOptionsTypes = Api.SwitchToOptions;
 
 export type EventInitTypes = {
 	playerId: string;
 };
 
-export type EventReadyTypes = Api.Player.EventMap[Api.Player.Events['Ready']];
+export type EventLoadedTypes = EventData<'Loaded'>;
 
-export type EventQualityChangedTypes = Api.Player.EventMap[Api.Player.Events['QualityChanged']];
+export type EventReadyTypes = EventData<'Ready'>;
 
-export type EventCurrentTrackChangedTypes =
-	Api.Player.EventMap[Api.Player.Events['CurrentTrackChanged']];
+export type EventQualityChangedTypes = EventData<'QualityChanged'>;
 
-export type EventSeekChapterTypes = Api.Player.EventMap[Api.Player.Events['SeekChapter']];
+export type EventCurrentTrackChangedTypes = EventData<'CurrentTrackChanged'>;
 
-export type EventDurationChangeTypes = Api.Player.EventMap[Api.Player.Events['DurationChange']];
+export type EventSeekChapterTypes = EventData<'SeekChapter'>;
 
-export type EventProgressTypes = Api.Player.EventMap[Api.Player.Events['Progress']];
+export type EventDurationChangeTypes = EventData<'DurationChange'>;
 
-export type EventTimeUpdateTypes = Api.Player.EventMap[Api.Player.Events['TimeUpdate']];
+export type EventProgressTypes = EventData<'Progress'>;
 
-export type EventVolumeChangeTypes = Api.Player.EventMap[Api.Player.Events['VolumeChange']];
+export type EventTimeUpdateTypes = EventData<'TimeUpdate'>;
 
-export type EventPlaybackRateChangeTypes =
-	Api.Player.EventMap[Api.Player.Events['PlaybackRateChange']];
+export type EventVolumeChangeTypes = EventData<'VolumeChange'>;
 
-export type EventPipChangeTypes = Api.Player.EventMap[Api.Player.Events['PipChange']];
+export type EventPlaybackRateChangeTypes = EventData<'PlaybackRateChange'>;
 
-export type EventSizeChangedTypes = Api.Player.EventMap[Api.Player.Events['SizeChanged']];
+export type EventPipChangeTypes = EventData<'PipChange'>;
 
-export type EventFullscreenChangeTypes = Api.Player.EventMap[Api.Player.Events['FullscreenChange']];
+export type EventSizeChangedTypes = EventData<'SizeChanged'>;
 
-export type EventCallActionTypes = Api.Player.EventMap[Api.Player.Events['CallAction']];
+export type EventFullscreenChangeTypes = EventData<'FullscreenChange'>;
 
-export type EventCallBookmarkTypes = Api.Player.EventMap[Api.Player.Events['CallBookmark']];
+export type EventCallActionTypes = EventData<'CallAction'>;
 
-export type EventErrorTypes = Api.Player.EventMap[Api.Player.Events['Error']];
+export type EventCallBookmarkTypes = EventData<'CallBookmark'>;
 
-/** Options supported by IFrame API but missing in `@kinescope/player-iframe-api-loader` types. */
-type CreateOptionsTypes = Api.CreateOptions & {
-	/** Timeout of a single connection attempt, ms. IFrame API >= 2.201.0, defaults to 15000. */
-	attemptTimeout?: number;
-	/** Show the error screen with the "Retry" button when the player fails to load. Defaults to `true`. */
-	errorScreen?: boolean;
-};
+export type EventPlayTypes = EventData<'Play'>;
+
+export type EventPauseTypes = EventData<'Pause'>;
+
+export type EventSeekingTypes = EventData<'Seeking'>;
+
+export type EventSeekedTypes = EventData<'Seeked'>;
+
+export type EventAdBreakStateChangedTypes = EventData<'AdBreakStateChanged'>;
+
+export type EventControlBarVisibilityChangedTypes = EventData<'ControlBarVisibilityChanged'>;
+
+export type EventErrorTypes = EventData<'Error'>;
+
+export type EventUnsupportedTypes = EventData<'Unsupported'>;
 
 export type {JSLoadError};
 
@@ -105,49 +145,134 @@ export type PlayerPropsTypes = {
 	/** Show the error screen with the "Retry" button when the player fails to load. Defaults to `true`. */
 	errorScreen?: boolean;
 
+	/* Video (playlist item) */
 	title?: string;
 	subtitle?: string;
-	poster?: string;
+	poster?: PosterTypes;
+	/** Start time, s. */
+	startTime?: number;
+	/** Initial video quality. */
+	quality?: VideoQualityTypes;
+	/** Quality names in the quality menu. */
+	qualityLabels?: QualityLabelsTypes;
+	/** Initial audio track. */
+	audioTrack?: string;
+	/** Audio track names in the audio track menu. */
+	audioTrackLabels?: Record<string, string>;
+	chapters?: ChapterTypes[];
+	vtt?: VttTypes[];
+	/** Additional materials for download. */
+	files?: FilesTypes;
+	drmAuthToken?: string;
+	callToAction?: CallToActionTypes[];
+	bookmarks?: BookmarkTypes[];
+	ad?: AdTypes;
+	/** @experimental Intro video from the catalog (not an ad), played before the content. */
+	intro?: IntroTypes;
+
+	/* Behavior */
 	width?: number | string;
 	height?: number | string;
-	autoPlay?: boolean | 'viewable';
+	/**
+	 * - `viewable` - start when the player gets into the viewport.
+	 * - `hover` (experimental) - play while the pointer is over the player, until the first click.
+	 */
+	autoPlay?: BehaviorTypes['autoPlay'];
 	autoPause?: boolean | 'reset';
 	loop?: boolean;
 	playsInline?: boolean;
 	preload?: PreloadTypes;
 	muted?: boolean;
-	language?: 'ru' | 'en';
-	controls?: boolean;
-	mainPlayButton?: boolean;
-	playbackRateButton?: boolean;
+	/** Volume from 0 to 1. */
+	volume?: number;
+	/** Playback rate, 1 is the normal speed. */
+	playbackRate?: number;
 	/**
 	 * Whether to include subtitles when loading the video.
 	 * - `true` - auto-select in the following order: in the browser language, in the player language, first in the list.
 	 * - `string` - enable the track with the specified language.
 	 */
-	textTrack?: boolean | string;
-	chapters?: ChapterTypes[];
-	vtt?: VttTypes[];
-	externalId?: string;
-	drmAuthToken?: string;
-	callToAction?: CallToActionTypes[];
-	bookmarks?: BookmarkTypes[];
-	watermark?: WatermarkTypes;
+	textTrack?: TextTrackTypes;
+	/** Keyboard control. Defaults to `true`. */
+	keyboard?: KeyboardTypes;
+	/** Fullscreen mode if the browser does not support fullscreen for elements. Defaults to `video`. */
+	fullscreenFallback?: BehaviorTypes['fullscreenFallback'];
+	/** @experimental `visible` - pause the playback while the player is out of the viewport. */
+	playback?: BehaviorTypes['playback'];
+	/** @experimental Max quality of the automatic selection. */
+	maxAbrQuality?: number;
+	/** @experimental Keep the screen on during the playback. Defaults to `true` in the mobile mode. */
+	screenWakeLock?: boolean;
 	localStorage?: LocalStorageTypes;
 	playlistOptions?: PlaylistOptionsTypes;
+
+	/* UI */
+	language?: LanguageTypes;
+	controls?: boolean;
+	mainPlayButton?: boolean;
+	/** Show the title and the subtitle. Defaults to `true`. */
+	showTitle?: boolean;
+	/** Show the current time and the duration. Defaults to `true`. */
+	showTime?: boolean;
+	/** Transparent player background. Defaults to `true`, `false` makes it black. */
+	transparent?: boolean;
+	/** Logo. */
+	branding?: BrandingTypes;
+	/** Playback rates in the settings menu. `false` or `[]` hides the playback rate selection. */
+	playbackRates?: readonly number[] | boolean;
+	buttonsBar?: boolean;
+	progressBar?: boolean;
+	chapterTitle?: boolean;
+	playButton?: boolean;
+	volumeButton?: boolean;
+	settingsButton?: boolean;
+	subtitlesButton?: boolean;
+	audioTracksButton?: boolean;
+	chaptersButton?: boolean;
+	attachmentsButton?: boolean;
+	playlistButton?: boolean;
+	autoSwitchButton?: boolean;
+	previousButton?: boolean | 'force';
+	nextButton?: boolean | 'force';
+	liveButton?: boolean;
+	pipButton?: boolean;
+	airplayButton?: boolean;
+	chromecastButton?: boolean;
+	chatButton?: boolean | 'fullscreen';
+	playbackRateButton?: boolean;
+	fullscreenButton?: boolean | 'force';
+	/** @experimental Muted autoplay indicator button. Defaults to `true`. */
+	playSoundButton?: boolean;
+	/** @experimental */
+	screenshotButton?: boolean;
+	/** @experimental */
+	transcriptionButton?: boolean;
+	watermark?: WatermarkTypes;
 	theme?: ThemeTypes;
+
+	/* Settings */
+	externalId?: string;
+	/** @experimental Send player events to Google Analytics 4. */
+	googleAnalytics?: GoogleAnalyticsTypes;
+	/** @experimental Send player events to Yandex Metrica. */
+	yandexMetrics?: YandexMetricsTypes;
+	/** @experimental Emit an event (`onFullscreenActionPerformed`, …) instead of the button's built-in action. */
+	actionOverrides?: ActionOverridesTypes;
 
 	onInit?: (data: EventInitTypes) => void;
 	onInitError?: (error: Error) => void;
+	onLoadStart?: () => void;
+	onLoaded?: (data: EventLoadedTypes) => void;
+	/** @deprecated Use `onLoaded`. */
 	onReady?: (data: EventReadyTypes) => void;
 	onQualityChanged?: (data: EventQualityChangedTypes) => void;
 	onCurrentTrackChanged?: (data: EventCurrentTrackChangedTypes) => void;
 	onSeekChapter?: (data: EventSeekChapterTypes) => void;
 	onSizeChanged?: (data: EventSizeChangedTypes) => void;
-	onPlay?: () => void;
+	onPlay?: (data: EventPlayTypes) => void;
 	onPlaying?: () => void;
 	onWaiting?: () => void;
-	onPause?: () => void;
+	onPause?: (data: EventPauseTypes) => void;
 	onEnded?: () => void;
 	onTimeUpdate?: (data: EventTimeUpdateTypes) => void;
 	onProgress?: (data: EventProgressTypes) => void;
@@ -155,13 +280,150 @@ export type PlayerPropsTypes = {
 	onVolumeChange?: (data: EventVolumeChangeTypes) => void;
 	onPlaybackRateChange?: (data: EventPlaybackRateChangeTypes) => void;
 	onPipChange?: (data: EventPipChangeTypes) => void;
-	onSeeked?: () => void;
+	onSeeking?: (data: EventSeekingTypes) => void;
+	onSeeked?: (data: EventSeekedTypes) => void;
 	onFullscreenChange?: (data: EventFullscreenChangeTypes) => void;
 	onCallAction?: (data: EventCallActionTypes) => void;
 	onCallBookmark?: (data: EventCallBookmarkTypes) => void;
+	/** @experimental */
+	onAdBreakStateChanged?: (data: EventAdBreakStateChangedTypes) => void;
+	/** @experimental */
+	onControlBarVisibilityChanged?: (data: EventControlBarVisibilityChangedTypes) => void;
+	/** @experimental With `actionOverrides.fullscreen: 'event'`. */
+	onFullscreenActionPerformed?: () => void;
+	/** @experimental With `actionOverrides.screenshot: 'event'`. */
+	onScreenshotActionPerformed?: () => void;
+	/** @experimental With `actionOverrides.transcription: 'event'`. */
+	onTranscriptionActionPerformed?: () => void;
+	/** @experimental With `actionOverrides.next: 'event'`. */
+	onNextActionPerformed?: () => void;
+	/** @experimental With `actionOverrides.previous: 'event'`. */
+	onPreviousActionPerformed?: () => void;
+	/** @experimental With `actionOverrides.chapterTitle: 'event'`. */
+	onChapterTitleActionPerformed?: () => void;
 	onError?: (data: EventErrorTypes) => void;
+	/** Playback is impossible in this environment (no codec, CDM, …). `onError` is not called then. */
+	onUnsupported?: (data: EventUnsupportedTypes) => void;
 	onDestroy?: () => void;
 };
+
+type EventPropTypes = {
+	[K in keyof PlayerPropsTypes]-?: K extends `on${string}` ? K : never;
+}[keyof PlayerPropsTypes];
+
+/** Player events and the props they are forwarded to. `Ready` is handled separately. */
+const EVENT_PROPS: ReadonlyArray<[Exclude<keyof Api.Player.Events, 'Ready'>, EventPropTypes]> = [
+	['LoadStart', 'onLoadStart'],
+	['Loaded', 'onLoaded'],
+	['QualityChanged', 'onQualityChanged'],
+	['CurrentTrackChanged', 'onCurrentTrackChanged'],
+	['SeekChapter', 'onSeekChapter'],
+	['SizeChanged', 'onSizeChanged'],
+	['Play', 'onPlay'],
+	['Playing', 'onPlaying'],
+	['Waiting', 'onWaiting'],
+	['Pause', 'onPause'],
+	['Ended', 'onEnded'],
+	['TimeUpdate', 'onTimeUpdate'],
+	['Progress', 'onProgress'],
+	['DurationChange', 'onDurationChange'],
+	['VolumeChange', 'onVolumeChange'],
+	['PlaybackRateChange', 'onPlaybackRateChange'],
+	['PipChange', 'onPipChange'],
+	['Seeking', 'onSeeking'],
+	['Seeked', 'onSeeked'],
+	['FullscreenChange', 'onFullscreenChange'],
+	['CallAction', 'onCallAction'],
+	['CallBookmark', 'onCallBookmark'],
+	['AdBreakStateChanged', 'onAdBreakStateChanged'],
+	['ControlBarVisibilityChanged', 'onControlBarVisibilityChanged'],
+	['FullscreenActionPerformed', 'onFullscreenActionPerformed'],
+	['ScreenshotActionPerformed', 'onScreenshotActionPerformed'],
+	['TranscriptionActionPerformed', 'onTranscriptionActionPerformed'],
+	['NextActionPerformed', 'onNextActionPerformed'],
+	['PreviousActionPerformed', 'onPreviousActionPerformed'],
+	['ChapterTitleActionPerformed', 'onChapterTitleActionPerformed'],
+	['Error', 'onError'],
+	['Unsupported', 'onUnsupported'],
+	['Destroy', 'onDestroy'],
+];
+
+/**
+ * Props passed to the player only on creation: a change re-creates the player.
+ * Not here: `muted` (applied with mute/unmute) and the video props applied with
+ * `setPlaylistItemOptions` (`title`, `subtitle`, `poster`, `chapters`, `vtt`, `bookmarks`,
+ * `callToAction`, `drmAuthToken`).
+ */
+const CREATE_PROPS = [
+	'videoId',
+	'query',
+	'createTimeout',
+	'attemptTimeout',
+	'errorScreen',
+	'startTime',
+	'quality',
+	'qualityLabels',
+	'audioTrack',
+	'audioTrackLabels',
+	'files',
+	'ad',
+	'intro',
+	'width',
+	'height',
+	'autoPlay',
+	'autoPause',
+	'loop',
+	'playsInline',
+	'preload',
+	'volume',
+	'playbackRate',
+	'textTrack',
+	'keyboard',
+	'fullscreenFallback',
+	'playback',
+	'maxAbrQuality',
+	'screenWakeLock',
+	'localStorage',
+	'playlistOptions',
+	'language',
+	'controls',
+	'mainPlayButton',
+	'showTitle',
+	'showTime',
+	'transparent',
+	'branding',
+	'playbackRates',
+	'buttonsBar',
+	'progressBar',
+	'chapterTitle',
+	'playButton',
+	'volumeButton',
+	'settingsButton',
+	'subtitlesButton',
+	'audioTracksButton',
+	'chaptersButton',
+	'attachmentsButton',
+	'playlistButton',
+	'autoSwitchButton',
+	'previousButton',
+	'nextButton',
+	'liveButton',
+	'pipButton',
+	'airplayButton',
+	'chromecastButton',
+	'chatButton',
+	'playbackRateButton',
+	'fullscreenButton',
+	'playSoundButton',
+	'screenshotButton',
+	'transcriptionButton',
+	'watermark',
+	'theme',
+	'externalId',
+	'googleAnalytics',
+	'yandexMetrics',
+	'actionOverrides',
+] as const satisfies ReadonlyArray<keyof PlayerPropsTypes>;
 
 let index = 1;
 
@@ -229,58 +491,12 @@ class Player extends Component<PlayerPropsTypes> {
 
 	/** Returns `true` if the player has to be re-created. */
 	private shouldPlayerUpdate = (prevProps: Readonly<PlayerPropsTypes>): boolean => {
-		const {
-			videoId,
-			query,
-			width,
-			height,
-			autoPause,
-			autoPlay,
-			loop,
-			muted,
-			playsInline,
-			preload,
-			language,
-			controls,
-			mainPlayButton,
-			playbackRateButton,
-			textTrack,
-			watermark,
-			localStorage,
-			playlistOptions,
-			theme,
-			createTimeout,
-			attemptTimeout,
-			errorScreen,
-		} = this.props;
-
+		const {muted} = this.props;
 		if (muted !== prevProps.muted && this.player) {
 			(muted ? this.mute() : this.unmute()).catch(() => {});
 		}
 
-		return (
-			!isEqual(videoId, prevProps.videoId) ||
-			!isEqual(query, prevProps.query) ||
-			width !== prevProps.width ||
-			height !== prevProps.height ||
-			autoPause !== prevProps.autoPause ||
-			autoPlay !== prevProps.autoPlay ||
-			loop !== prevProps.loop ||
-			playsInline !== prevProps.playsInline ||
-			preload !== prevProps.preload ||
-			language !== prevProps.language ||
-			controls !== prevProps.controls ||
-			mainPlayButton !== prevProps.mainPlayButton ||
-			playbackRateButton !== prevProps.playbackRateButton ||
-			textTrack !== prevProps.textTrack ||
-			!isEqual(watermark, prevProps.watermark) ||
-			!isEqual(localStorage, prevProps.localStorage) ||
-			!isEqual(playlistOptions, prevProps.playlistOptions) ||
-			!isEqual(theme, prevProps.theme) ||
-			createTimeout !== prevProps.createTimeout ||
-			attemptTimeout !== prevProps.attemptTimeout ||
-			errorScreen !== prevProps.errorScreen
-		);
+		return CREATE_PROPS.some(key => !isEqual(this.props[key], prevProps[key]));
 	};
 
 	private shouldPlaylistUpdate = async (prevProps: PlayerPropsTypes) => {
@@ -291,7 +507,7 @@ class Player extends Component<PlayerPropsTypes> {
 			await this.updateTitleOptions();
 		}
 
-		if (poster !== prevProps.poster) {
+		if (!isEqual(poster, prevProps.poster)) {
 			await this.updatePosterOptions();
 		}
 
@@ -491,9 +707,7 @@ class Player extends Component<PlayerPropsTypes> {
 		}
 
 		this.player = player;
-		this.getEventList().forEach(event => {
-			player.on(event[0], event[1]);
-		});
+		this.subscribe(player);
 		const {muted, onInit} = this.props;
 		if (muted !== undefined && muted !== mutedOnCreate) {
 			(muted ? player.mute() : player.unmute()).catch(() => {});
@@ -527,35 +741,27 @@ class Player extends Component<PlayerPropsTypes> {
 		await this.destroyPlayer(player);
 	};
 
-	private getEventList = (): EventListTypes => {
-		const Events = this.player?.Events;
-		if (!Events) {
-			return [];
+	/**
+	 * Forwards player events to the `on*` props. An event the IFrame API does not have
+	 * (an older script from `playerScriptUrl`) is skipped.
+	 */
+	private subscribe = (player: Api.Player) => {
+		const {Events} = player;
+		const ready = Events.Ready as Api.Player.EventType | undefined;
+		if (ready !== undefined) {
+			player.on(ready, this.handleEventReady as Api.Player.EventHandler);
 		}
-		return [
-			[Events.Ready, this.handleEventReady],
-			[Events.QualityChanged, this.handleQualityChanged],
-			[Events.CurrentTrackChanged, this.handleCurrentTrackChanged],
-			[Events.SeekChapter, this.handleSeekChapter],
-			[Events.SizeChanged, this.handleSizeChanged],
-			[Events.Play, this.handlePlay],
-			[Events.Playing, this.handlePlaying],
-			[Events.Waiting, this.handleWaiting],
-			[Events.Pause, this.handlePause],
-			[Events.Ended, this.handleEnded],
-			[Events.TimeUpdate, this.handleTimeUpdate],
-			[Events.Progress, this.handleProgress],
-			[Events.DurationChange, this.handleDurationChange],
-			[Events.VolumeChange, this.handleVolumeChange],
-			[Events.PlaybackRateChange, this.handlePlaybackRateChange],
-			[Events.PipChange, this.handlePipChange],
-			[Events.Seeked, this.handleSeeked],
-			[Events.FullscreenChange, this.handleFullscreenChange],
-			[Events.CallAction, this.handleCallAction],
-			[Events.CallBookmark, this.handleCallBookmark],
-			[Events.Error, this.handleError],
-			[Events.Destroy, this.handleDestroy],
-		];
+		EVENT_PROPS.forEach(([event, prop]) => {
+			const type = Events[event] as Api.Player.EventType | undefined;
+			if (type === undefined) {
+				return;
+			}
+			const handler: Api.Player.EventHandler = ({data}) => {
+				const callback = this.props[prop] as ((data: unknown) => void) | undefined;
+				callback && callback(data);
+			};
+			player.on(type, handler);
+		});
 	};
 
 	private getQueryParams = () => {
@@ -584,80 +790,97 @@ class Player extends Component<PlayerPropsTypes> {
 	};
 
 	private createPlayer = async (playerId: string) => {
-		const {
-			title,
-			subtitle,
-			poster,
-			chapters,
-			vtt,
-			externalId,
-			drmAuthToken,
-			width,
-			height,
-			autoPause,
-			autoPlay,
-			loop,
-			muted,
-			playsInline,
-			preload,
-			language,
-			controls,
-			mainPlayButton,
-			playbackRateButton,
-			textTrack,
-			bookmarks,
-			callToAction,
-			watermark,
-			localStorage,
-			playlistOptions,
-			theme,
-			createTimeout,
-			attemptTimeout,
-			errorScreen,
-		} = this.props;
+		const p = this.props;
 
-		let options: CreateOptionsTypes = {
+		const options: Api.CreateOptions = {
 			url: this.getIFrameUrl(),
-			size: {width: width, height: height},
+			size: {width: p.width, height: p.height},
 			behavior: {
-				autoPause: autoPause,
-				autoPlay: autoPlay,
-				loop: loop,
-				muted: muted,
-				playsInline: playsInline,
-				preload: preload,
-				localStorage: localStorage,
-				textTrack: textTrack,
-				playlist: playlistOptions,
+				autoPause: p.autoPause,
+				autoPlay: p.autoPlay,
+				loop: p.loop,
+				muted: p.muted,
+				volume: p.volume,
+				playbackRate: p.playbackRate,
+				playsInline: p.playsInline,
+				preload: p.preload,
+				localStorage: p.localStorage,
+				textTrack: p.textTrack,
+				keyboard: p.keyboard,
+				fullscreenFallback: p.fullscreenFallback,
+				playback: p.playback,
+				maxAbrQuality: p.maxAbrQuality,
+				screenWakeLock: p.screenWakeLock,
+				playlist: p.playlistOptions,
 			},
 			playlist: [
 				{
-					title: title,
-					subtitle: subtitle,
-					poster: poster,
-					chapters: chapters,
-					vtt: vtt,
-					bookmarks: bookmarks,
-					cta: callToAction,
+					title: p.title,
+					subtitle: p.subtitle,
+					poster: p.poster,
+					time: p.startTime,
+					quality: p.quality,
+					qualityLabels: p.qualityLabels,
+					audioTrack: p.audioTrack,
+					audioTrackLabels: p.audioTrackLabels,
+					chapters: p.chapters,
+					vtt: p.vtt,
+					files: p.files,
+					bookmarks: p.bookmarks,
+					cta: p.callToAction,
+					ad: p.ad,
+					intro: p.intro,
 					drm: {
 						auth: {
-							token: drmAuthToken,
+							token: p.drmAuthToken,
 						},
 					},
 				},
 			],
 			ui: {
-				language: language,
-				controls: controls,
-				mainPlayButton: mainPlayButton,
-				playbackRateButton: playbackRateButton,
-				watermark: watermark,
+				language: p.language,
+				controls: p.controls,
+				mainPlayButton: p.mainPlayButton,
+				title: p.showTitle,
+				time: p.showTime,
+				transparent: p.transparent,
+				branding: p.branding,
+				playbackRates: p.playbackRates,
+				buttonsBar: p.buttonsBar,
+				progressBar: p.progressBar,
+				chapterTitle: p.chapterTitle,
+				playButton: p.playButton,
+				volumeButton: p.volumeButton,
+				settingsButton: p.settingsButton,
+				subtitlesButton: p.subtitlesButton,
+				audioTracksButton: p.audioTracksButton,
+				chaptersButton: p.chaptersButton,
+				attachmentsButton: p.attachmentsButton,
+				playlistButton: p.playlistButton,
+				autoSwitchButton: p.autoSwitchButton,
+				previousButton: p.previousButton,
+				nextButton: p.nextButton,
+				liveButton: p.liveButton,
+				pipButton: p.pipButton,
+				airplayButton: p.airplayButton,
+				chromecastButton: p.chromecastButton,
+				chatButton: p.chatButton,
+				playbackRateButton: p.playbackRateButton,
+				fullscreenButton: p.fullscreenButton,
+				playSoundButton: p.playSoundButton,
+				screenshotButton: p.screenshotButton,
+				transcriptionButton: p.transcriptionButton,
+				watermark: p.watermark,
 			},
-			theme: theme,
+			theme: p.theme,
 			settings: {
-				externalId: externalId,
+				externalId: p.externalId,
+				googleAnalytics: p.googleAnalytics,
+				yandexMetrics: p.yandexMetrics,
+				actionOverrides: p.actionOverrides,
 			},
 		};
+		const {createTimeout, attemptTimeout, errorScreen} = p;
 		if (createTimeout !== undefined) {
 			options.timeout = createTimeout;
 		}
@@ -695,11 +918,12 @@ class Player extends Component<PlayerPropsTypes> {
 		return this.player.isEnded();
 	};
 
-	public play = (): Promise<void> => {
+	/** `allowMuted` - if playback with sound is not allowed, try to start it muted. */
+	public play = (options?: PlayOptionsTypes): Promise<void> => {
 		if (!this.player) {
 			return Promise.reject(null);
 		}
-		return this.player.play();
+		return this.player.play(options);
 	};
 
 	public pause = (): Promise<void> => {
@@ -807,7 +1031,8 @@ class Player extends Component<PlayerPropsTypes> {
 		return this.player.setVideoQuality(quality);
 	};
 
-	public enableTextTrack = (lang: string): Promise<void> => {
+	/** Enables subtitles in the given language or the default track. */
+	public enableTextTrack = (lang?: string): Promise<void> => {
 		if (!this.player) {
 			return Promise.reject(null);
 		}
@@ -856,18 +1081,41 @@ class Player extends Component<PlayerPropsTypes> {
 		return this.player.setPip(pip);
 	};
 
-	public getPlaylistItem = (): Promise<{id: string | undefined} | undefined> => {
+	/** The current playlist item or the one with the given path or ID. */
+	public getPlaylistItem = (
+		pathOrId?: PlaylistPathTypes | string,
+	): Promise<{readonly id: string | undefined} | undefined> => {
 		if (!this.player) {
 			return Promise.reject(null);
 		}
-		return this.player.getPlaylistItem();
+		return this.player.getPlaylistItem(pathOrId);
 	};
 
-	public switchTo = (id: string): Promise<void> => {
+	public getPlaylistSnapshot = (): Promise<readonly Api.PlaylistItemOptions[]> => {
 		if (!this.player) {
 			return Promise.reject(null);
 		}
-		return this.player.switchTo(id);
+		return this.player.getPlaylistSnapshot();
+	};
+
+	/** Chapters of the current playlist item or the one with the given path or ID. */
+	public getChapters = (
+		pathOrId?: PlaylistPathTypes | string,
+	): Promise<readonly ChapterTypes[]> => {
+		if (!this.player) {
+			return Promise.reject(null);
+		}
+		return this.player.getChapters(pathOrId);
+	};
+
+	public switchTo = (
+		pathOrId: PlaylistPathTypes | string,
+		options?: SwitchToOptionsTypes,
+	): Promise<void> => {
+		if (!this.player) {
+			return Promise.reject(null);
+		}
+		return this.player.switchTo(pathOrId, options);
 	};
 
 	public next = (): Promise<void> => {
@@ -884,6 +1132,22 @@ class Player extends Component<PlayerPropsTypes> {
 		return this.player.previous();
 	};
 
+	/** @experimental Shows the AirPlay device picker. */
+	public airPlayPrompt = (): Promise<void> => {
+		if (!this.player) {
+			return Promise.reject(null);
+		}
+		return this.player.airPlayPrompt();
+	};
+
+	/** @experimental Shows the Chromecast device picker. */
+	public castPrompt = (): Promise<void> => {
+		if (!this.player) {
+			return Promise.reject(null);
+		}
+		return this.player.castPrompt();
+	};
+
 	private handleJSLoadError = (error: JSLoadError) => {
 		const {onJSLoadError} = this.props;
 		callSafely(onJSLoadError, error);
@@ -893,128 +1157,6 @@ class Player extends Component<PlayerPropsTypes> {
 		const {onReady} = this.props;
 		this.readyPlaylistOptions().catch(() => {});
 		onReady && onReady(data);
-	};
-
-	private handleQualityChanged: Api.Player.EventHandler<Api.Player.Events['QualityChanged']> = ({
-		data,
-	}) => {
-		const {onQualityChanged} = this.props;
-		onQualityChanged && onQualityChanged(data);
-	};
-
-	private handleCurrentTrackChanged: Api.Player.EventHandler<
-		Api.Player.Events['CurrentTrackChanged']
-	> = ({data}) => {
-		const {onCurrentTrackChanged} = this.props;
-		onCurrentTrackChanged && onCurrentTrackChanged(data);
-	};
-
-	private handleSeekChapter: Api.Player.EventHandler<Api.Player.Events['SeekChapter']> = ({
-		data,
-	}) => {
-		const {onSeekChapter} = this.props;
-		onSeekChapter && onSeekChapter(data);
-	};
-
-	private handleSizeChanged: Api.Player.EventHandler<Api.Player.Events['SizeChanged']> = ({
-		data,
-	}) => {
-		const {onSizeChanged} = this.props;
-		onSizeChanged && onSizeChanged(data);
-	};
-
-	private handlePlay: Api.Player.EventHandler<Api.Player.Events['Play']> = () => {
-		const {onPlay} = this.props;
-		onPlay && onPlay();
-	};
-
-	private handlePlaying: Api.Player.EventHandler<Api.Player.Events['Playing']> = () => {
-		const {onPlaying} = this.props;
-		onPlaying && onPlaying();
-	};
-
-	private handleWaiting: Api.Player.EventHandler<Api.Player.Events['Waiting']> = () => {
-		const {onWaiting} = this.props;
-		onWaiting && onWaiting();
-	};
-
-	private handlePause: Api.Player.EventHandler<Api.Player.Events['Pause']> = () => {
-		const {onPause} = this.props;
-		onPause && onPause();
-	};
-
-	private handleEnded: Api.Player.EventHandler<Api.Player.Events['Ended']> = () => {
-		const {onEnded} = this.props;
-		onEnded && onEnded();
-	};
-
-	private handleTimeUpdate: Api.Player.EventHandler<Api.Player.Events['TimeUpdate']> = ({data}) => {
-		const {onTimeUpdate} = this.props;
-		onTimeUpdate && onTimeUpdate(data);
-	};
-
-	private handleProgress: Api.Player.EventHandler<Api.Player.Events['Progress']> = ({data}) => {
-		const {onProgress} = this.props;
-		onProgress && onProgress(data);
-	};
-
-	private handleDurationChange: Api.Player.EventHandler<Api.Player.Events['DurationChange']> = ({
-		data,
-	}) => {
-		const {onDurationChange} = this.props;
-		onDurationChange && onDurationChange(data);
-	};
-
-	private handleVolumeChange: Api.Player.EventHandler<Api.Player.Events['VolumeChange']> = ({
-		data,
-	}) => {
-		const {onVolumeChange} = this.props;
-		onVolumeChange && onVolumeChange(data);
-	};
-
-	private handlePlaybackRateChange: Api.Player.EventHandler<
-		Api.Player.Events['PlaybackRateChange']
-	> = ({data}) => {
-		const {onPlaybackRateChange} = this.props;
-		onPlaybackRateChange && onPlaybackRateChange(data);
-	};
-
-	private handlePipChange: Api.Player.EventHandler<Api.Player.Events['PipChange']> = ({data}) => {
-		const {onPipChange} = this.props;
-		onPipChange && onPipChange(data);
-	};
-
-	private handleSeeked: Api.Player.EventHandler<Api.Player.Events['Seeked']> = () => {
-		const {onSeeked} = this.props;
-		onSeeked && onSeeked();
-	};
-
-	private handleFullscreenChange: Api.Player.EventHandler<Api.Player.Events['FullscreenChange']> =
-		({data}) => {
-			const {onFullscreenChange} = this.props;
-			onFullscreenChange && onFullscreenChange(data);
-		};
-
-	private handleCallAction: Api.Player.EventHandler<Api.Player.Events['CallAction']> = ({data}) => {
-		const {onCallAction} = this.props;
-		onCallAction && onCallAction(data);
-	};
-
-	private handleCallBookmark: Api.Player.EventHandler<Api.Player.Events['CallBookmark']> = ({
-		data,
-	}) => {
-		const {onCallBookmark} = this.props;
-		onCallBookmark && onCallBookmark(data);
-	};
-
-	private handleError: Api.Player.EventHandler<Api.Player.Events['Error']> = ({data}) => {
-		const {onError} = this.props;
-		onError && onError(data);
-	};
-
-	private handleDestroy: Api.Player.EventHandler<Api.Player.Events['Destroy']> = () => {
-		const {onDestroy} = this.props;
-		onDestroy && onDestroy();
 	};
 
 	render() {

@@ -451,6 +451,8 @@ function callSafely(callback) {
   }
 }
 
+/** Player events and the props they are forwarded to. `Ready` is handled separately. */
+
 function _catch(body, recover) {
   try {
     var result = body();
@@ -462,7 +464,14 @@ function _catch(body, recover) {
   }
   return result;
 }
-var index = 1;
+var EVENT_PROPS = [['LoadStart', 'onLoadStart'], ['Loaded', 'onLoaded'], ['QualityChanged', 'onQualityChanged'], ['CurrentTrackChanged', 'onCurrentTrackChanged'], ['SeekChapter', 'onSeekChapter'], ['SizeChanged', 'onSizeChanged'], ['Play', 'onPlay'], ['Playing', 'onPlaying'], ['Waiting', 'onWaiting'], ['Pause', 'onPause'], ['Ended', 'onEnded'], ['TimeUpdate', 'onTimeUpdate'], ['Progress', 'onProgress'], ['DurationChange', 'onDurationChange'], ['VolumeChange', 'onVolumeChange'], ['PlaybackRateChange', 'onPlaybackRateChange'], ['PipChange', 'onPipChange'], ['Seeking', 'onSeeking'], ['Seeked', 'onSeeked'], ['FullscreenChange', 'onFullscreenChange'], ['CallAction', 'onCallAction'], ['CallBookmark', 'onCallBookmark'], ['AdBreakStateChanged', 'onAdBreakStateChanged'], ['ControlBarVisibilityChanged', 'onControlBarVisibilityChanged'], ['FullscreenActionPerformed', 'onFullscreenActionPerformed'], ['ScreenshotActionPerformed', 'onScreenshotActionPerformed'], ['TranscriptionActionPerformed', 'onTranscriptionActionPerformed'], ['NextActionPerformed', 'onNextActionPerformed'], ['PreviousActionPerformed', 'onPreviousActionPerformed'], ['ChapterTitleActionPerformed', 'onChapterTitleActionPerformed'], ['Error', 'onError'], ['Unsupported', 'onUnsupported'], ['Destroy', 'onDestroy']];
+/**
+ * Props passed to the player only on creation: a change re-creates the player.
+ * Not here: `muted` (applied with mute/unmute) and the video props applied with
+ * `setPlaylistItemOptions` (`title`, `subtitle`, `poster`, `chapters`, `vtt`, `bookmarks`,
+ * `callToAction`, `drmAuthToken`).
+ */
+
 function _finallyRethrows(body, finalizer) {
   try {
     var result = body();
@@ -474,6 +483,8 @@ function _finallyRethrows(body, finalizer) {
   }
   return finalizer(false, result);
 }
+var CREATE_PROPS = ['videoId', 'query', 'createTimeout', 'attemptTimeout', 'errorScreen', 'startTime', 'quality', 'qualityLabels', 'audioTrack', 'audioTrackLabels', 'files', 'ad', 'intro', 'width', 'height', 'autoPlay', 'autoPause', 'loop', 'playsInline', 'preload', 'volume', 'playbackRate', 'textTrack', 'keyboard', 'fullscreenFallback', 'playback', 'maxAbrQuality', 'screenWakeLock', 'localStorage', 'playlistOptions', 'language', 'controls', 'mainPlayButton', 'showTitle', 'showTime', 'transparent', 'branding', 'playbackRates', 'buttonsBar', 'progressBar', 'chapterTitle', 'playButton', 'volumeButton', 'settingsButton', 'subtitlesButton', 'audioTracksButton', 'chaptersButton', 'attachmentsButton', 'playlistButton', 'autoSwitchButton', 'previousButton', 'nextButton', 'liveButton', 'pipButton', 'airplayButton', 'chromecastButton', 'chatButton', 'playbackRateButton', 'fullscreenButton', 'playSoundButton', 'screenshotButton', 'transcriptionButton', 'watermark', 'theme', 'externalId', 'googleAnalytics', 'yandexMetrics', 'actionOverrides'];
+var index = 1;
 function getNextIndex() {
   return index++;
 }
@@ -511,33 +522,13 @@ var Player = /*#__PURE__*/function (_Component) {
     };
     /** Returns `true` if the player has to be re-created. */
     _this.shouldPlayerUpdate = function (prevProps) {
-      var _this$props = _this.props,
-        videoId = _this$props.videoId,
-        query = _this$props.query,
-        width = _this$props.width,
-        height = _this$props.height,
-        autoPause = _this$props.autoPause,
-        autoPlay = _this$props.autoPlay,
-        loop = _this$props.loop,
-        muted = _this$props.muted,
-        playsInline = _this$props.playsInline,
-        preload = _this$props.preload,
-        language = _this$props.language,
-        controls = _this$props.controls,
-        mainPlayButton = _this$props.mainPlayButton,
-        playbackRateButton = _this$props.playbackRateButton,
-        textTrack = _this$props.textTrack,
-        watermark = _this$props.watermark,
-        localStorage = _this$props.localStorage,
-        playlistOptions = _this$props.playlistOptions,
-        theme = _this$props.theme,
-        createTimeout = _this$props.createTimeout,
-        attemptTimeout = _this$props.attemptTimeout,
-        errorScreen = _this$props.errorScreen;
+      var muted = _this.props.muted;
       if (muted !== prevProps.muted && _this.player) {
         (muted ? _this.mute() : _this.unmute())["catch"](function () {});
       }
-      return !isEqual(videoId, prevProps.videoId) || !isEqual(query, prevProps.query) || width !== prevProps.width || height !== prevProps.height || autoPause !== prevProps.autoPause || autoPlay !== prevProps.autoPlay || loop !== prevProps.loop || playsInline !== prevProps.playsInline || preload !== prevProps.preload || language !== prevProps.language || controls !== prevProps.controls || mainPlayButton !== prevProps.mainPlayButton || playbackRateButton !== prevProps.playbackRateButton || textTrack !== prevProps.textTrack || !isEqual(watermark, prevProps.watermark) || !isEqual(localStorage, prevProps.localStorage) || !isEqual(playlistOptions, prevProps.playlistOptions) || !isEqual(theme, prevProps.theme) || createTimeout !== prevProps.createTimeout || attemptTimeout !== prevProps.attemptTimeout || errorScreen !== prevProps.errorScreen;
+      return CREATE_PROPS.some(function (key) {
+        return !isEqual(_this.props[key], prevProps[key]);
+      });
     };
     _this.shouldPlaylistUpdate = function (prevProps) {
       try {
@@ -591,21 +582,21 @@ var Player = /*#__PURE__*/function (_Component) {
             return _temp0 && _temp0.then ? _temp0.then(_temp1) : _temp1(_temp0);
           }
           var _temp10 = function () {
-            if (poster !== prevProps.poster) {
+            if (!isEqual(poster, prevProps.poster)) {
               return Promise.resolve(_this.updatePosterOptions()).then(function () {});
             }
           }();
           return _temp10 && _temp10.then ? _temp10.then(_temp11) : _temp11(_temp10);
         };
-        var _this$props2 = _this.props,
-          title = _this$props2.title,
-          subtitle = _this$props2.subtitle,
-          poster = _this$props2.poster,
-          chapters = _this$props2.chapters,
-          vtt = _this$props2.vtt,
-          bookmarks = _this$props2.bookmarks,
-          callToAction = _this$props2.callToAction,
-          drmAuthToken = _this$props2.drmAuthToken;
+        var _this$props = _this.props,
+          title = _this$props.title,
+          subtitle = _this$props.subtitle,
+          poster = _this$props.poster,
+          chapters = _this$props.chapters,
+          vtt = _this$props.vtt,
+          bookmarks = _this$props.bookmarks,
+          callToAction = _this$props.callToAction,
+          drmAuthToken = _this$props.drmAuthToken;
         var _temp12 = function () {
           if (title !== prevProps.title) {
             return Promise.resolve(_this.updateTitleOptions()).then(function () {});
@@ -702,15 +693,15 @@ var Player = /*#__PURE__*/function (_Component) {
     };
     _this.readyPlaylistOptions = function () {
       try {
-        var _this$props3 = _this.props,
-          title = _this$props3.title,
-          subtitle = _this$props3.subtitle,
-          poster = _this$props3.poster,
-          chapters = _this$props3.chapters,
-          vtt = _this$props3.vtt,
-          bookmarks = _this$props3.bookmarks,
-          callToAction = _this$props3.callToAction,
-          drmAuthToken = _this$props3.drmAuthToken;
+        var _this$props2 = _this.props,
+          title = _this$props2.title,
+          subtitle = _this$props2.subtitle,
+          poster = _this$props2.poster,
+          chapters = _this$props2.chapters,
+          vtt = _this$props2.vtt,
+          bookmarks = _this$props2.bookmarks,
+          callToAction = _this$props2.callToAction,
+          drmAuthToken = _this$props2.drmAuthToken;
         var options = {};
         if (title !== undefined) {
           options.title = title;
@@ -811,12 +802,10 @@ var Player = /*#__PURE__*/function (_Component) {
                 return;
               }
               _this.player = player;
-              _this.getEventList().forEach(function (event) {
-                player.on(event[0], event[1]);
-              });
-              var _this$props4 = _this.props,
-                muted = _this$props4.muted,
-                onInit = _this$props4.onInit;
+              _this.subscribe(player);
+              var _this$props3 = _this.props,
+                muted = _this$props3.muted,
+                onInit = _this$props3.onInit;
               if (muted !== undefined && muted !== mutedOnCreate) {
                 (muted ? player.mute() : player.unmute())["catch"](function () {});
               }
@@ -876,13 +865,30 @@ var Player = /*#__PURE__*/function (_Component) {
         return Promise.reject(e);
       }
     };
-    _this.getEventList = function () {
-      var _this$player;
-      var Events = (_this$player = _this.player) == null ? void 0 : _this$player.Events;
-      if (!Events) {
-        return [];
+    /**
+     * Forwards player events to the `on*` props. An event the IFrame API does not have
+     * (an older script from `playerScriptUrl`) is skipped.
+     */
+    _this.subscribe = function (player) {
+      var Events = player.Events;
+      var ready = Events.Ready;
+      if (ready !== undefined) {
+        player.on(ready, _this.handleEventReady);
       }
-      return [[Events.Ready, _this.handleEventReady], [Events.QualityChanged, _this.handleQualityChanged], [Events.CurrentTrackChanged, _this.handleCurrentTrackChanged], [Events.SeekChapter, _this.handleSeekChapter], [Events.SizeChanged, _this.handleSizeChanged], [Events.Play, _this.handlePlay], [Events.Playing, _this.handlePlaying], [Events.Waiting, _this.handleWaiting], [Events.Pause, _this.handlePause], [Events.Ended, _this.handleEnded], [Events.TimeUpdate, _this.handleTimeUpdate], [Events.Progress, _this.handleProgress], [Events.DurationChange, _this.handleDurationChange], [Events.VolumeChange, _this.handleVolumeChange], [Events.PlaybackRateChange, _this.handlePlaybackRateChange], [Events.PipChange, _this.handlePipChange], [Events.Seeked, _this.handleSeeked], [Events.FullscreenChange, _this.handleFullscreenChange], [Events.CallAction, _this.handleCallAction], [Events.CallBookmark, _this.handleCallBookmark], [Events.Error, _this.handleError], [Events.Destroy, _this.handleDestroy]];
+      EVENT_PROPS.forEach(function (_ref) {
+        var event = _ref[0],
+          prop = _ref[1];
+        var type = Events[event];
+        if (type === undefined) {
+          return;
+        }
+        var handler = function handler(_ref2) {
+          var data = _ref2.data;
+          var callback = _this.props[prop];
+          callback && callback(data);
+        };
+        player.on(type, handler);
+      });
     };
     _this.getQueryParams = function () {
       var query = _this.props.query;
@@ -909,79 +915,99 @@ var Player = /*#__PURE__*/function (_Component) {
     _this.createPlayer = function (playerId) {
       try {
         var _window$Kinescope;
-        var _this$props5 = _this.props,
-          title = _this$props5.title,
-          subtitle = _this$props5.subtitle,
-          poster = _this$props5.poster,
-          chapters = _this$props5.chapters,
-          vtt = _this$props5.vtt,
-          externalId = _this$props5.externalId,
-          drmAuthToken = _this$props5.drmAuthToken,
-          width = _this$props5.width,
-          height = _this$props5.height,
-          autoPause = _this$props5.autoPause,
-          autoPlay = _this$props5.autoPlay,
-          loop = _this$props5.loop,
-          muted = _this$props5.muted,
-          playsInline = _this$props5.playsInline,
-          preload = _this$props5.preload,
-          language = _this$props5.language,
-          controls = _this$props5.controls,
-          mainPlayButton = _this$props5.mainPlayButton,
-          playbackRateButton = _this$props5.playbackRateButton,
-          textTrack = _this$props5.textTrack,
-          bookmarks = _this$props5.bookmarks,
-          callToAction = _this$props5.callToAction,
-          watermark = _this$props5.watermark,
-          localStorage = _this$props5.localStorage,
-          playlistOptions = _this$props5.playlistOptions,
-          theme = _this$props5.theme,
-          createTimeout = _this$props5.createTimeout,
-          attemptTimeout = _this$props5.attemptTimeout,
-          errorScreen = _this$props5.errorScreen;
+        var p = _this.props;
         var options = {
           url: _this.getIFrameUrl(),
           size: {
-            width: width,
-            height: height
+            width: p.width,
+            height: p.height
           },
           behavior: {
-            autoPause: autoPause,
-            autoPlay: autoPlay,
-            loop: loop,
-            muted: muted,
-            playsInline: playsInline,
-            preload: preload,
-            localStorage: localStorage,
-            textTrack: textTrack,
-            playlist: playlistOptions
+            autoPause: p.autoPause,
+            autoPlay: p.autoPlay,
+            loop: p.loop,
+            muted: p.muted,
+            volume: p.volume,
+            playbackRate: p.playbackRate,
+            playsInline: p.playsInline,
+            preload: p.preload,
+            localStorage: p.localStorage,
+            textTrack: p.textTrack,
+            keyboard: p.keyboard,
+            fullscreenFallback: p.fullscreenFallback,
+            playback: p.playback,
+            maxAbrQuality: p.maxAbrQuality,
+            screenWakeLock: p.screenWakeLock,
+            playlist: p.playlistOptions
           },
           playlist: [{
-            title: title,
-            subtitle: subtitle,
-            poster: poster,
-            chapters: chapters,
-            vtt: vtt,
-            bookmarks: bookmarks,
-            cta: callToAction,
+            title: p.title,
+            subtitle: p.subtitle,
+            poster: p.poster,
+            time: p.startTime,
+            quality: p.quality,
+            qualityLabels: p.qualityLabels,
+            audioTrack: p.audioTrack,
+            audioTrackLabels: p.audioTrackLabels,
+            chapters: p.chapters,
+            vtt: p.vtt,
+            files: p.files,
+            bookmarks: p.bookmarks,
+            cta: p.callToAction,
+            ad: p.ad,
+            intro: p.intro,
             drm: {
               auth: {
-                token: drmAuthToken
+                token: p.drmAuthToken
               }
             }
           }],
           ui: {
-            language: language,
-            controls: controls,
-            mainPlayButton: mainPlayButton,
-            playbackRateButton: playbackRateButton,
-            watermark: watermark
+            language: p.language,
+            controls: p.controls,
+            mainPlayButton: p.mainPlayButton,
+            title: p.showTitle,
+            time: p.showTime,
+            transparent: p.transparent,
+            branding: p.branding,
+            playbackRates: p.playbackRates,
+            buttonsBar: p.buttonsBar,
+            progressBar: p.progressBar,
+            chapterTitle: p.chapterTitle,
+            playButton: p.playButton,
+            volumeButton: p.volumeButton,
+            settingsButton: p.settingsButton,
+            subtitlesButton: p.subtitlesButton,
+            audioTracksButton: p.audioTracksButton,
+            chaptersButton: p.chaptersButton,
+            attachmentsButton: p.attachmentsButton,
+            playlistButton: p.playlistButton,
+            autoSwitchButton: p.autoSwitchButton,
+            previousButton: p.previousButton,
+            nextButton: p.nextButton,
+            liveButton: p.liveButton,
+            pipButton: p.pipButton,
+            airplayButton: p.airplayButton,
+            chromecastButton: p.chromecastButton,
+            chatButton: p.chatButton,
+            playbackRateButton: p.playbackRateButton,
+            fullscreenButton: p.fullscreenButton,
+            playSoundButton: p.playSoundButton,
+            screenshotButton: p.screenshotButton,
+            transcriptionButton: p.transcriptionButton,
+            watermark: p.watermark
           },
-          theme: theme,
+          theme: p.theme,
           settings: {
-            externalId: externalId
+            externalId: p.externalId,
+            googleAnalytics: p.googleAnalytics,
+            yandexMetrics: p.yandexMetrics,
+            actionOverrides: p.actionOverrides
           }
         };
+        var createTimeout = p.createTimeout,
+          attemptTimeout = p.attemptTimeout,
+          errorScreen = p.errorScreen;
         if (createTimeout !== undefined) {
           options.timeout = createTimeout;
         }
@@ -1019,11 +1045,12 @@ var Player = /*#__PURE__*/function (_Component) {
       }
       return _this.player.isEnded();
     };
-    _this.play = function () {
+    /** `allowMuted` - if playback with sound is not allowed, try to start it muted. */
+    _this.play = function (options) {
       if (!_this.player) {
         return Promise.reject(null);
       }
-      return _this.player.play();
+      return _this.player.play(options);
     };
     _this.pause = function () {
       if (!_this.player) {
@@ -1115,6 +1142,7 @@ var Player = /*#__PURE__*/function (_Component) {
       }
       return _this.player.setVideoQuality(quality);
     };
+    /** Enables subtitles in the given language or the default track. */
     _this.enableTextTrack = function (lang) {
       if (!_this.player) {
         return Promise.reject(null);
@@ -1157,17 +1185,31 @@ var Player = /*#__PURE__*/function (_Component) {
       }
       return _this.player.setPip(pip);
     };
-    _this.getPlaylistItem = function () {
+    /** The current playlist item or the one with the given path or ID. */
+    _this.getPlaylistItem = function (pathOrId) {
       if (!_this.player) {
         return Promise.reject(null);
       }
-      return _this.player.getPlaylistItem();
+      return _this.player.getPlaylistItem(pathOrId);
     };
-    _this.switchTo = function (id) {
+    _this.getPlaylistSnapshot = function () {
       if (!_this.player) {
         return Promise.reject(null);
       }
-      return _this.player.switchTo(id);
+      return _this.player.getPlaylistSnapshot();
+    };
+    /** Chapters of the current playlist item or the one with the given path or ID. */
+    _this.getChapters = function (pathOrId) {
+      if (!_this.player) {
+        return Promise.reject(null);
+      }
+      return _this.player.getChapters(pathOrId);
+    };
+    _this.switchTo = function (pathOrId, options) {
+      if (!_this.player) {
+        return Promise.reject(null);
+      }
+      return _this.player.switchTo(pathOrId, options);
     };
     _this.next = function () {
       if (!_this.player) {
@@ -1181,113 +1223,29 @@ var Player = /*#__PURE__*/function (_Component) {
       }
       return _this.player.previous();
     };
+    /** @experimental Shows the AirPlay device picker. */
+    _this.airPlayPrompt = function () {
+      if (!_this.player) {
+        return Promise.reject(null);
+      }
+      return _this.player.airPlayPrompt();
+    };
+    /** @experimental Shows the Chromecast device picker. */
+    _this.castPrompt = function () {
+      if (!_this.player) {
+        return Promise.reject(null);
+      }
+      return _this.player.castPrompt();
+    };
     _this.handleJSLoadError = function (error) {
       var onJSLoadError = _this.props.onJSLoadError;
       callSafely(onJSLoadError, error);
     };
-    _this.handleEventReady = function (_ref) {
-      var data = _ref.data;
+    _this.handleEventReady = function (_ref3) {
+      var data = _ref3.data;
       var onReady = _this.props.onReady;
       _this.readyPlaylistOptions()["catch"](function () {});
       onReady && onReady(data);
-    };
-    _this.handleQualityChanged = function (_ref2) {
-      var data = _ref2.data;
-      var onQualityChanged = _this.props.onQualityChanged;
-      onQualityChanged && onQualityChanged(data);
-    };
-    _this.handleCurrentTrackChanged = function (_ref3) {
-      var data = _ref3.data;
-      var onCurrentTrackChanged = _this.props.onCurrentTrackChanged;
-      onCurrentTrackChanged && onCurrentTrackChanged(data);
-    };
-    _this.handleSeekChapter = function (_ref4) {
-      var data = _ref4.data;
-      var onSeekChapter = _this.props.onSeekChapter;
-      onSeekChapter && onSeekChapter(data);
-    };
-    _this.handleSizeChanged = function (_ref5) {
-      var data = _ref5.data;
-      var onSizeChanged = _this.props.onSizeChanged;
-      onSizeChanged && onSizeChanged(data);
-    };
-    _this.handlePlay = function () {
-      var onPlay = _this.props.onPlay;
-      onPlay && onPlay();
-    };
-    _this.handlePlaying = function () {
-      var onPlaying = _this.props.onPlaying;
-      onPlaying && onPlaying();
-    };
-    _this.handleWaiting = function () {
-      var onWaiting = _this.props.onWaiting;
-      onWaiting && onWaiting();
-    };
-    _this.handlePause = function () {
-      var onPause = _this.props.onPause;
-      onPause && onPause();
-    };
-    _this.handleEnded = function () {
-      var onEnded = _this.props.onEnded;
-      onEnded && onEnded();
-    };
-    _this.handleTimeUpdate = function (_ref6) {
-      var data = _ref6.data;
-      var onTimeUpdate = _this.props.onTimeUpdate;
-      onTimeUpdate && onTimeUpdate(data);
-    };
-    _this.handleProgress = function (_ref7) {
-      var data = _ref7.data;
-      var onProgress = _this.props.onProgress;
-      onProgress && onProgress(data);
-    };
-    _this.handleDurationChange = function (_ref8) {
-      var data = _ref8.data;
-      var onDurationChange = _this.props.onDurationChange;
-      onDurationChange && onDurationChange(data);
-    };
-    _this.handleVolumeChange = function (_ref9) {
-      var data = _ref9.data;
-      var onVolumeChange = _this.props.onVolumeChange;
-      onVolumeChange && onVolumeChange(data);
-    };
-    _this.handlePlaybackRateChange = function (_ref0) {
-      var data = _ref0.data;
-      var onPlaybackRateChange = _this.props.onPlaybackRateChange;
-      onPlaybackRateChange && onPlaybackRateChange(data);
-    };
-    _this.handlePipChange = function (_ref1) {
-      var data = _ref1.data;
-      var onPipChange = _this.props.onPipChange;
-      onPipChange && onPipChange(data);
-    };
-    _this.handleSeeked = function () {
-      var onSeeked = _this.props.onSeeked;
-      onSeeked && onSeeked();
-    };
-    _this.handleFullscreenChange = function (_ref10) {
-      var data = _ref10.data;
-      var onFullscreenChange = _this.props.onFullscreenChange;
-      onFullscreenChange && onFullscreenChange(data);
-    };
-    _this.handleCallAction = function (_ref11) {
-      var data = _ref11.data;
-      var onCallAction = _this.props.onCallAction;
-      onCallAction && onCallAction(data);
-    };
-    _this.handleCallBookmark = function (_ref12) {
-      var data = _ref12.data;
-      var onCallBookmark = _this.props.onCallBookmark;
-      onCallBookmark && onCallBookmark(data);
-    };
-    _this.handleError = function (_ref13) {
-      var data = _ref13.data;
-      var onError = _this.props.onError;
-      onError && onError(data);
-    };
-    _this.handleDestroy = function () {
-      var onDestroy = _this.props.onDestroy;
-      onDestroy && onDestroy();
     };
     return _this;
   }
@@ -1313,10 +1271,10 @@ var Player = /*#__PURE__*/function (_Component) {
     this.destroy();
   };
   _proto.render = function render() {
-    var _this$props6 = this.props,
-      className = _this$props6.className,
-      style = _this$props6.style,
-      playerScriptUrl = _this$props6.playerScriptUrl;
+    var _this$props4 = this.props,
+      className = _this$props4.className,
+      style = _this$props4.style,
+      playerScriptUrl = _this$props4.playerScriptUrl;
     return React__default["default"].createElement(Loader, {
       src: playerScriptUrl,
       onJSLoad: this.handleJSLoad,
