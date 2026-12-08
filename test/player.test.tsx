@@ -1,4 +1,4 @@
-import {StrictMode, startTransition} from 'react';
+import {StrictMode, createRef, startTransition} from 'react';
 import {render, waitFor} from '@testing-library/react';
 import {createRoot} from 'react-dom/client';
 import {describe, expect, it, vi} from 'vitest';
@@ -432,5 +432,193 @@ describe('Mount when IframePlayer is already loaded', () => {
 		await flush();
 		expect(cb1.onInit).toHaveBeenCalledTimes(1);
 		expect(cb2.onInit).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('Options from @kinescope/player-iframe-api-loader 0.11', () => {
+	it('passes the new props to create options', async () => {
+		const api = installMockApi();
+		render(
+			<KinescopePlayer
+				videoId="v1"
+				transparent={false}
+				showTitle={false}
+				showTime={false}
+				progressBar={false}
+				fullscreenButton="force"
+				playbackRates={[1, 2]}
+				language="de"
+				volume={0.5}
+				playbackRate={1.5}
+				keyboard={{seek: false}}
+				autoPlay="hover"
+				startTime={30}
+				quality={720}
+				audioTrack="en"
+				poster={{src: 'https://example.com/poster.jpg'}}
+				intro={{adTag: '<VAST/>'}}
+				googleAnalytics="G-XXXX"
+				yandexMetrics={123}
+				actionOverrides={{fullscreen: 'event'}}
+			/>,
+		);
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		const options = api.create.mock.calls[0][1];
+		expect(options.ui).toMatchObject({
+			transparent: false,
+			title: false,
+			time: false,
+			progressBar: false,
+			fullscreenButton: 'force',
+			playbackRates: [1, 2],
+			language: 'de',
+		});
+		expect(options.behavior).toMatchObject({
+			volume: 0.5,
+			playbackRate: 1.5,
+			keyboard: {seek: false},
+			autoPlay: 'hover',
+		});
+		expect(options.playlist[0]).toMatchObject({
+			time: 30,
+			quality: 720,
+			audioTrack: 'en',
+			poster: {src: 'https://example.com/poster.jpg'},
+			intro: {adTag: '<VAST/>'},
+		});
+		expect(options.settings).toMatchObject({
+			googleAnalytics: 'G-XXXX',
+			yandexMetrics: 123,
+			actionOverrides: {fullscreen: 'event'},
+		});
+	});
+
+	it('re-creates the player when a new create prop changes', async () => {
+		const api = installMockApi();
+		const {rerender} = render(<KinescopePlayer videoId="v1" transparent={true} />);
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		api.pending[0].resolve();
+		await flush();
+
+		rerender(<KinescopePlayer videoId="v1" transparent={false} />);
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(2));
+		expect(api.create.mock.calls[1][1].ui.transparent).toBe(false);
+		expect(api.pending[0].player.destroy).toHaveBeenCalled();
+	});
+
+	it('object props with the same content do not re-create the player', async () => {
+		const api = installMockApi();
+		const element = () => (
+			<KinescopePlayer
+				videoId="v1"
+				keyboard={{seek: false}}
+				branding={{imageUrl: 'https://example.com/logo.png'}}
+				poster={{src: 'https://example.com/poster.jpg'}}
+			/>
+		);
+		const {rerender} = render(element());
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		api.pending[0].resolve();
+		await flush();
+
+		rerender(element());
+		await flush();
+		expect(api.create).toHaveBeenCalledTimes(1);
+		expect(api.pending[0].player.setPlaylistItemOptions).not.toHaveBeenCalled();
+	});
+});
+
+describe('Events', () => {
+	function handlerOf(player: any, type: string) {
+		const call = player.on.mock.calls.find((c: any[]) => c[0] === type);
+		return call?.[1];
+	}
+
+	it('forwards new events with their data', async () => {
+		const api = installMockApi();
+		const onLoaded = vi.fn();
+		const onPlay = vi.fn();
+		const onSeeking = vi.fn();
+		const onUnsupported = vi.fn();
+		render(
+			<KinescopePlayer
+				videoId="v1"
+				onLoaded={onLoaded}
+				onPlay={onPlay}
+				onSeeking={onSeeking}
+				onUnsupported={onUnsupported}
+			/>,
+		);
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		api.pending[0].resolve();
+		await flush();
+		const player = api.pending[0].player;
+
+		const loaded = {currentTime: 0, duration: 10, quality: 'auto', audioTrack: undefined};
+		handlerOf(player, 'Loaded')({data: loaded});
+		handlerOf(player, 'Play')({data: {suspended: false, replay: false}});
+		handlerOf(player, 'Seeking')({data: {currentTime: 5}});
+		handlerOf(player, 'Unsupported')({data: {error: 'no codec', capability: true}});
+		expect(onLoaded).toHaveBeenCalledWith(loaded);
+		expect(onPlay).toHaveBeenCalledWith({suspended: false, replay: false});
+		expect(onSeeking).toHaveBeenCalledWith({currentTime: 5});
+		expect(onUnsupported).toHaveBeenCalledWith({error: 'no codec', capability: true});
+	});
+
+	it('calls the current callback prop, not the one at creation', async () => {
+		const api = installMockApi();
+		const first = vi.fn();
+		const second = vi.fn();
+		const {rerender} = render(<KinescopePlayer videoId="v1" onPause={first} />);
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		api.pending[0].resolve();
+		await flush();
+
+		rerender(<KinescopePlayer videoId="v1" onPause={second} />);
+		handlerOf(api.pending[0].player, 'Pause')({data: {ended: false, suspended: false}});
+		expect(first).not.toHaveBeenCalled();
+		expect(second).toHaveBeenCalledWith({ended: false, suspended: false});
+	});
+
+	it('skips events missing in an older IFrame API', async () => {
+		const api = installMockApi();
+		render(<KinescopePlayer videoId="v1" />);
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		const player = api.pending[0].player;
+		player.Events = {Ready: 'ready', Play: 'play', Destroy: 'destroy'};
+		api.pending[0].resolve();
+		await flush();
+
+		const types = player.on.mock.calls.map((c: any[]) => c[0]);
+		expect(types).toEqual(['ready', 'play', 'destroy']);
+	});
+});
+
+describe('Methods', () => {
+	it('pass the new arguments to the player and reject without a player', async () => {
+		const api = installMockApi();
+		const ref = createRef<KinescopePlayer>();
+		render(<KinescopePlayer ref={ref} videoId="v1" />);
+		await expect(ref.current!.getChapters()).rejects.toBeNull();
+
+		await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+		const player: any = api.pending[0].player;
+		player.play = vi.fn(async () => {});
+		player.switchTo = vi.fn(async () => {});
+		player.getChapters = vi.fn(async () => [{position: 0, title: 'Intro'}]);
+		player.castPrompt = vi.fn(async () => {});
+		api.pending[0].resolve();
+		await flush();
+
+		await ref.current!.play({allowMuted: true});
+		await ref.current!.switchTo([0, 1], {autoPlay: true, time: 10});
+		await expect(ref.current!.getChapters('item-1')).resolves.toEqual([
+			{position: 0, title: 'Intro'},
+		]);
+		await ref.current!.castPrompt();
+		expect(player.play).toHaveBeenCalledWith({allowMuted: true});
+		expect(player.switchTo).toHaveBeenCalledWith([0, 1], {autoPlay: true, time: 10});
+		expect(player.getChapters).toHaveBeenCalledWith('item-1');
+		expect(player.castPrompt).toHaveBeenCalledTimes(1);
 	});
 });
