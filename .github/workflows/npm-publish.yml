@@ -1,22 +1,32 @@
-# Stages the package on npm when a GitHub Release is published.
+# Releases with release-please and stages the package on npm.
 #
-# - The release tag must be `v<version from package.json>` of the tagged commit.
-# - Version with a prerelease part (`0.6.0-beta.0`) goes to the `next` dist-tag and the
-#   GitHub Release must be marked as "pre-release"; a stable version goes to `latest`.
-# - Auth: npm Trusted Publishing (OIDC), no npm token. The trusted publisher on npmjs.com
-#   must point to this repository and this workflow file (`npm-publish.yml`) and allow
-#   only `npm stage publish`.
-# - Staged publishing: the package is not installable until a package owner approves it
-#   with 2FA (npmjs.com → package → Staged Packages, or `npm stage approve <stage-id>`).
+# - release-please keeps a release PR open; merging it creates the tag and the GitHub Release.
+#   Publishing is in the same workflow: a release created with GITHUB_TOKEN does not trigger
+#   other workflows, so a separate `on: release` workflow would never run.
+# - Auth: npm Trusted Publishing (OIDC), no npm token. The trusted publisher on npmjs.com must
+#   point to this repository and this workflow file (`npm-publish.yml`) and allow only
+#   `npm stage publish`.
+# - Staged publishing: the package is not installable until a package owner approves it with 2FA
+#   (npmjs.com → package → Staged Packages, or `npm stage approve <stage-id>`).
 #   The stage id is in the job summary.
 #
 # Third-party code (npm ci, tests, build) runs only in the `build` job, which has no
 # id-token; the `stage` job only stages the tarball built there.
-name: Publish to npm
+#
+# Manual run (Actions → Release and publish to npm → Run workflow, tag `vX.Y.Z`) builds and
+# stages an existing release again, e.g. when staging failed and the build artifact has expired.
+name: Release and publish to npm
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and stage again, e.g. v0.6.0
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -26,15 +36,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  release:
+    if: ${{ github.event_name == 'push' }}
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created || false }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: .release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    needs: release
+    # `release` is skipped in a manual run, so the job must not depend on its success.
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'workflow_dispatch' ||
+      needs.release.outputs.release_created == 'true') }}
+    runs-on: ubuntu-latest
+    env:
+      TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release.outputs.tag_name }}
     outputs:
       dist-tag: ${{ steps.version.outputs.dist-tag }}
       tarball: ${{ steps.pack.outputs.tarball }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: refs/tags/${{ env.TAG_NAME }}
           persist-credentials: false
 
       - uses: actions/setup-node@v7
@@ -42,11 +75,8 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Check tag, version and pre-release flag
+      - name: Check tag and version
         id: version
-        env:
-          TAG_NAME: ${{ github.event.release.tag_name }}
-          PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if [ "$TAG_NAME" != "v$VERSION" ]; then
@@ -54,13 +84,9 @@ jobs:
             exit 1
           fi
           case "$VERSION" in
-            *-*) IS_PRE=true; DIST_TAG=next ;;
-            *)   IS_PRE=false; DIST_TAG=latest ;;
+            *-*) DIST_TAG=next ;;
+            *)   DIST_TAG=latest ;;
           esac
-          if [ "$IS_PRE" != "$PRERELEASE" ]; then
-            echo "::error::Version '$VERSION' prerelease=$IS_PRE, but GitHub Release pre-release=$PRERELEASE."
-            exit 1
-          fi
           echo "dist-tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
           echo "Publishing $VERSION to '$DIST_TAG'"
 
@@ -88,6 +114,8 @@ jobs:
 
   stage:
     needs: build
+    # A skipped `release` (manual run) would skip this job too without an explicit condition.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
